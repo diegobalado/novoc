@@ -313,16 +313,27 @@ test('el intento se valida: acierto y fallo', OMITIR, async () => {
     document.getElementById('intento').value = 'Pinocho';
     document.getElementById('form-intento').dispatchEvent(new Event('submit', {cancelable:true}));
     await new Promise(r => setTimeout(r, 50));
+    const anuncio = document.getElementById('respuesta');
+    const caja = anuncio.getBoundingClientRect();
+    const nueva = document.querySelector('#consonantes .letra--nueva');
     return {
       resultado: document.getElementById('resultado').textContent,
-      respuesta: document.getElementById('respuesta').textContent,
-      respuestaVisible: !document.getElementById('respuesta').classList.contains('oculto'),
+      fila: [...document.querySelectorAll('#consonantes .consonante')].map(n => n.textContent).join(''),
+      nuevas: document.querySelectorAll('#consonantes .letra--nueva').length,
+      animacion: nueva ? getComputedStyle(nueva).animationName : '',
+      anuncio: anuncio.textContent,
+      anuncioAncho: Math.round(caja.width),
+      anuncioVisible: !anuncio.classList.contains('oculto'),
       inputDeshabilitado: document.getElementById('intento').disabled
     };
   })()`);
   assert.match(acierto.resultado, /Correcto/i);
-  assert.ok(acierto.respuestaVisible);
-  assert.match(acierto.respuesta, /Pinocho/);
+  assert.strictEqual(acierto.fila.toLowerCase(), 'pinocho', 'la pista se completa con la palabra');
+  assert.strictEqual(acierto.nuevas, 3, 'las tres vocales de Pinocho aparecen como nuevas');
+  assert.match(acierto.animacion, /letra-aparece/, 'las letras nuevas entran con la animación');
+  assert.match(acierto.anuncio, /Pinocho/);
+  assert.strictEqual(acierto.anuncioVisible, true);
+  assert.ok(acierto.anuncioAncho <= 1, 'la respuesta no puede verse como cartel');
   assert.strictEqual(acierto.inputDeshabilitado, true);
 
   await cliente.navegar(urlArchivo('index.html', '?c=' + CODIGO_PINOCHO));
@@ -332,11 +343,69 @@ test('el intento se valida: acierto y fallo', OMITIR, async () => {
     await new Promise(r => setTimeout(r, 50));
     return {
       resultado: document.getElementById('resultado').textContent,
-      respuestaVisible: !document.getElementById('respuesta').classList.contains('oculto')
+      fila: [...document.querySelectorAll('#consonantes .consonante')].map(n => n.textContent).join(''),
+      nuevas: document.querySelectorAll('#consonantes .letra--nueva').length,
+      anuncio: document.getElementById('respuesta').textContent
     };
   })()`);
   assert.match(fallo.resultado, /No es/i);
-  assert.strictEqual(fallo.respuestaVisible, false, 'no debe revelar la respuesta al fallar');
+  assert.strictEqual(fallo.fila, 'pnch', 'al fallar la pista sigue siendo solo consonantes');
+  assert.strictEqual(fallo.nuevas, 0, 'al fallar no aparece ninguna letra nueva');
+  assert.strictEqual(fallo.anuncio, '', 'al fallar no se anuncia la respuesta');
+});
+
+test('revelar respuesta completa la palabra con la misma animación', OMITIR, async () => {
+  const nav = await navegador();
+  if (!nav) return;
+  const { cliente } = nav;
+
+  await cliente.navegar(urlArchivo('index.html', '?c=' + CODIGO_PINOCHO));
+  const estado = await cliente.evaluar(`(async () => {
+    document.getElementById('btn-revelar').click();
+    await new Promise(r => setTimeout(r, 50));
+    return {
+      fila: [...document.querySelectorAll('#consonantes .consonante')].map(n => n.textContent).join(''),
+      nuevas: document.querySelectorAll('#consonantes .letra--nueva').length,
+      resultado: document.getElementById('resultado').textContent,
+      resuelto: document.body.classList.contains('resuelto'),
+      botonDeshabilitado: document.getElementById('btn-revelar').disabled,
+      anuncio: document.getElementById('respuesta').textContent
+    };
+  })()`);
+
+  assert.strictEqual(estado.fila.toLowerCase(), 'pinocho');
+  assert.strictEqual(estado.nuevas, 3);
+  assert.match(estado.resultado, /revelada/i);
+  assert.strictEqual(estado.resuelto, false, 'revelar no marca la partida como ganada');
+  assert.strictEqual(estado.botonDeshabilitado, true);
+  assert.match(estado.anuncio, /Pinocho/);
+});
+
+test('al revelar una frase, los espacios quedan como huecos', OMITIR, async () => {
+  const nav = await navegador();
+  if (!nav) return;
+  const { cliente } = nav;
+
+  await cliente.navegar(urlArchivo('index.html'));
+  const codigo = await cliente.evaluar(
+    `NovocCodec.encodePuzzle('El conde de montecristo', 'Literatura')`
+  );
+  await cliente.navegar(urlArchivo('index.html', '?c=' + codigo));
+
+  const estado = await cliente.evaluar(`(async () => {
+    document.getElementById('intento').value = 'El conde de montecristo';
+    document.getElementById('form-intento').dispatchEvent(new Event('submit', {cancelable:true}));
+    await new Promise(r => setTimeout(r, 50));
+    return {
+      fila: [...document.querySelectorAll('#consonantes .consonante')].map(n => n.textContent).join(''),
+      huecos: document.querySelectorAll('#consonantes .separador').length,
+      nuevas: document.querySelectorAll('#consonantes .letra--nueva').length
+    };
+  })()`);
+
+  assert.strictEqual(estado.fila.toLowerCase(), 'elcondedemontecristo');
+  assert.strictEqual(estado.huecos, 3, 'los tres espacios de la frase quedan como huecos');
+  assert.strictEqual(estado.nuevas, 8, 'las ocho vocales aparecen como letras nuevas');
 });
 
 test('el intento se normaliza con la misma firma', OMITIR, async () => {

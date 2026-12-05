@@ -63,7 +63,9 @@
 
       <p id="resultado" class="resultado" role="status" aria-live="polite"></p>
 
-      <p id="respuesta" class="respuesta oculto"></p>
+      <!-- La respuesta no se muestra como cartel: al revelarla se completa la
+           fila de consonantes. Este texto queda solo para lectores de pantalla. -->
+      <p id="respuesta" class="solo-lectores" aria-live="polite"></p>
 
       <div id="acciones" class="acciones">
         <button id="btn-revelar" type="button" class="boton boton--fantasma">Revelar respuesta</button>

@@ -3,6 +3,14 @@
 
   var C = window.NovocCodec;
 
+  var DIACRITICOS = /[\u0300-\u036f]/g;
+  var ALFANUMERICO = /^[a-z0-9]$/;
+  var VOCAL = /^[aeiou]$/;
+
+  // Ritmo con el que aparecen las letras que faltaban al revelar la palabra.
+  var RETRASO_INICIAL = 140; // ms
+  var RETRASO_LETRA = 90; // ms entre una letra y la siguiente
+
   var el = {
     carga: document.getElementById('estado-carga'),
     error: document.getElementById('estado-error'),
@@ -61,6 +69,85 @@
       carta.textContent = firma.charAt(i);
       el.consonantes.appendChild(carta);
     }
+  }
+
+  // Cómo se ve cada carácter de la palabra al revelarla:
+  // - consonante: ya estaba en la pista, se vuelve a pintar igual
+  // - nueva: vocal (o letra que la firma no mostró), aparece con animación
+  // - espacio: separa palabras, sin teja
+  // - ignorar: signos y demás, se descartan igual que en la firma
+  function clasificar(caracter) {
+    var base = caracter.normalize('NFD').replace(DIACRITICOS, '').toLowerCase();
+    if (!ALFANUMERICO.test(base)) {
+      return /\s/.test(caracter) ? 'espacio' : 'ignorar';
+    }
+    return VOCAL.test(base) ? 'nueva' : 'consonante';
+  }
+
+  function descomponerPalabra(palabra) {
+    var caracteres = Array.from(String(palabra).normalize('NFC'));
+    var piezas = [];
+
+    for (var i = 0; i < caracteres.length; i++) {
+      var tipo = clasificar(caracteres[i]);
+
+      if (tipo === 'ignorar') continue;
+
+      if (tipo === 'espacio') {
+        // Un solo hueco entre palabras, y nunca al principio.
+        if (piezas.length && piezas[piezas.length - 1].tipo !== 'espacio') {
+          piezas.push({ tipo: 'espacio' });
+        }
+        continue;
+      }
+
+      piezas.push({ tipo: tipo, texto: caracteres[i] });
+    }
+
+    // Tampoco al final: si la palabra termina en signos, no queda un hueco.
+    while (piezas.length && piezas[piezas.length - 1].tipo === 'espacio') {
+      piezas.pop();
+    }
+
+    return piezas;
+  }
+
+  // La pista deja de ser solo consonantes: se rearma con la palabra completa.
+  // Las letras que faltaban se insertan entre las consonantes y aparecen de a
+  // una, de izquierda a derecha. Los espacios quedan como huecos.
+  function revelarPalabra() {
+    el.consonantes.textContent = '';
+
+    var piezas = descomponerPalabra(puzzle.w);
+    var nuevas = 0;
+
+    for (var i = 0; i < piezas.length; i++) {
+      var pieza = piezas[i];
+
+      if (pieza.tipo === 'espacio') {
+        var hueco = document.createElement('span');
+        hueco.className = 'separador';
+        hueco.setAttribute('aria-hidden', 'true');
+        el.consonantes.appendChild(hueco);
+        continue;
+      }
+
+      var letra = document.createElement('span');
+      letra.className = 'consonante';
+      letra.textContent = pieza.texto;
+
+      if (pieza.tipo === 'nueva') {
+        letra.classList.add('letra--nueva');
+        letra.style.animationDelay =
+          (RETRASO_INICIAL + nuevas * RETRASO_LETRA) + 'ms';
+        nuevas++;
+      }
+
+      el.consonantes.appendChild(letra);
+    }
+
+    el.consonantes.setAttribute('aria-label', 'La palabra');
+    el.respuesta.textContent = 'La respuesta era: ' + puzzle.w;
   }
 
   // La palabra va en una sola línea y la letra se agranda hasta llenar el
@@ -184,8 +271,9 @@
   }
 
   function revelar() {
-    el.respuesta.textContent = 'La respuesta era: ' + puzzle.w;
-    mostrar(el.respuesta);
+    revelarPalabra();
+    // La fila ahora tiene más letras: hay que volver a ajustar el tamaño.
+    ajustarTamano();
     el.btnRevelar.disabled = true;
   }
 
