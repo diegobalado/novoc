@@ -144,6 +144,19 @@ body {
 
 .oculto { display: none !important; }
 
+/* Texto que existe para lectores de pantalla pero no ocupa lugar en pantalla. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- layout ---------- */
 
 /* La pantalla del juego reparte el alto: la pista queda en el medio y los
@@ -356,11 +369,46 @@ body.pantalla-juego #estado-vacio {
   font-weight: 700;
   text-transform: uppercase;
   color: var(--texto);
+  transition: background-color .3s ease, color .3s ease;
 }
 
 body.resuelto .consonante {
   background: rgba(87, 209, 122, 0.12);
   color: var(--ok);
+}
+
+/* Al revelar la palabra, las letras que no estaban en la pista (las vocales)
+   se insertan entre las consonantes y entran de a una, siempre en el naranja
+   de acento. Al acertar, las consonantes se ponen verdes y las vocales se
+   quedan en naranja, con una teja del mismo tono. */
+.letra--nueva {
+  color: var(--acento);
+  animation: letra-aparece .55s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+body.resuelto .letra--nueva {
+  background: rgba(245, 160, 76, 0.12);
+  color: var(--acento);
+}
+
+@keyframes letra-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(0.2em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* El hueco de un espacio entre palabras. */
+.separador {
+  flex: 0 0 0.4em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letra--nueva { animation: none; }
 }
 
 /* ---------- ejemplos de la pantalla de inicio ---------- */
@@ -557,13 +605,6 @@ select option {
 .resultado--ok { color: var(--ok); }
 .resultado--error { color: var(--error); }
 .resultado--aviso { color: var(--aviso); }
-
-.respuesta {
-  margin: 12px 0 0;
-  font-size: 1.1rem;
-  color: var(--ok);
-  overflow-wrap: anywhere;
-}
 
 .acciones {
   display: flex;

@@ -275,6 +275,25 @@ El ajuste se vuelve a hacer cuando cambia el tamaño de la ventana y cuando
 termina de cargar la fuente: hasta entonces las letras se miden con la
 tipografía de respaldo, que tiene otras medidas.
 
+### Al revelar la palabra
+
+Cuando el jugador acierta (o toca "Revelar respuesta"), la pista **no muestra un
+cartel** con la palabra: la fila se rearma con la **palabra completa**. Las
+consonantes se quedan en su lugar y las letras que faltaban (las vocales) se
+insertan entre ellas y aparecen de izquierda a derecha con un fade-in
+escalonado.
+
+- Los **espacios** de la frase quedan como huecos; los signos se descartan,
+  igual que en la firma.
+- Las letras nuevas van siempre en el naranja de acento: al acertar, las
+  consonantes se ponen verdes y las vocales se quedan en naranja.
+- La respuesta completa sigue existiendo para lectores de pantalla en un texto
+  oculto (`#respuesta`), pero no ocupa lugar visible.
+- Con `prefers-reduced-motion: reduce` las letras aparecen sin animación.
+
+El ajuste de tamaño se vuelve a hacer después de rearmar la fila, porque ahora
+hay más letras: la palabra completa sigue entrando en una línea.
+
 ## El reparto vertical
 
 La pantalla del juego (`index.html`) reparte el alto de la pantalla:
@@ -343,7 +362,7 @@ ninguna palabra se quede sin consonantes, el round-trip de cada ejemplo
 (la app publicada salvo que se esté en local), que la base siempre sea
 absoluta y que la URL local cambie el archivo por `index.html`.
 
-**`test/browser.test.js`** (26 tests): levanta Chromium headless y maneja el
+**`test/browser.test.js`** (28 tests): levanta Chromium headless y maneja el
 navegador con un cliente CDP mínimo, sin dependencias. Cubre el checklist
 manual del plan: la pantalla de juego, acierto y fallo, normalización del
 intento, `?c=` corrupto, HTML inyectado, estado sin `?c=`, la pantalla de
@@ -354,9 +373,9 @@ de enlaces (que en local apunten a la copia local y en la app publicada a la
 URL pública), el enlace de solo lectura, botón Copiar, botón Compartir, la
 carga de la tipografía en `file://`, que la pista vaya en una sola línea
 llenando el ancho, que se recalcule al cambiar el tamaño de la ventana, que la
-categoría se elija de la lista fija y el reparto vertical (en un celular de
-390×844 y en una pantalla corta de 390×380, donde la página tiene que
-scrollear).
+categoría se elija de la lista fija, el revelado con las letras que faltan
+(incluso con espacios) y el reparto vertical (en un celular de 390×844 y en
+una pantalla corta de 390×380, donde la página tiene que scrollear).
 
 El navegador se busca solo (`/usr/bin/chromium`, `google-chrome`, la cache de
 Playwright…). Para indicar uno a mano:
