@@ -378,12 +378,17 @@ body.resuelto .consonante {
 }
 
 /* Al revelar la palabra, las letras que no estaban en la pista (las vocales)
-   se insertan entre las consonantes y entran de a una. Si se reveló sin
-   acertar, quedan en naranja para distinguirlas; al acertar, la regla de
-   arriba las pinta de verde como al resto. */
+   se insertan entre las consonantes y entran de a una, siempre en el naranja
+   de acento. Al acertar, las consonantes se ponen verdes y las vocales se
+   quedan en naranja, con una teja del mismo tono. */
 .letra--nueva {
   color: var(--acento);
-  animation: letra-aparece .42s cubic-bezier(.2, .8, .3, 1) both;
+  animation: letra-aparece .55s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+body.resuelto .letra--nueva {
+  background: rgba(245, 160, 76, 0.12);
+  color: var(--acento);
 }
 
 @keyframes letra-aparece {

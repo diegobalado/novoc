@@ -8,8 +8,8 @@
   var VOCAL = /^[aeiou]$/;
 
   // Ritmo con el que aparecen las letras que faltaban al revelar la palabra.
-  var RETRASO_INICIAL = 140; // ms
-  var RETRASO_LETRA = 90; // ms entre una letra y la siguiente
+  var RETRASO_INICIAL = 200; // ms
+  var RETRASO_LETRA = 120; // ms entre una letra y la siguiente
 
   var el = {
     carga: document.getElementById('estado-carga'),

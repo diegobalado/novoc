@@ -285,8 +285,8 @@ escalonado.
 
 - Los **espacios** de la frase quedan como huecos; los signos se descartan,
   igual que en la firma.
-- Si se reveló sin acertar, las letras nuevas quedan en naranja; al acertar,
-  toda la fila queda en verde.
+- Las letras nuevas van siempre en el naranja de acento: al acertar, las
+  consonantes se ponen verdes y las vocales se quedan en naranja.
 - La respuesta completa sigue existiendo para lectores de pantalla en un texto
   oculto (`#respuesta`), pero no ocupa lugar visible.
 - Con `prefers-reduced-motion: reduce` las letras aparecen sin animación.

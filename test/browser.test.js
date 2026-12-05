@@ -316,11 +316,14 @@ test('el intento se valida: acierto y fallo', OMITIR, async () => {
     const anuncio = document.getElementById('respuesta');
     const caja = anuncio.getBoundingClientRect();
     const nueva = document.querySelector('#consonantes .letra--nueva');
+    const consonante = document.querySelector('#consonantes .consonante:not(.letra--nueva)');
     return {
       resultado: document.getElementById('resultado').textContent,
       fila: [...document.querySelectorAll('#consonantes .consonante')].map(n => n.textContent).join(''),
       nuevas: document.querySelectorAll('#consonantes .letra--nueva').length,
       animacion: nueva ? getComputedStyle(nueva).animationName : '',
+      colorConsonante: getComputedStyle(consonante).color,
+      colorNueva: getComputedStyle(nueva).color,
       anuncio: anuncio.textContent,
       anuncioAncho: Math.round(caja.width),
       anuncioVisible: !anuncio.classList.contains('oculto'),
@@ -331,6 +334,8 @@ test('el intento se valida: acierto y fallo', OMITIR, async () => {
   assert.strictEqual(acierto.fila.toLowerCase(), 'pinocho', 'la pista se completa con la palabra');
   assert.strictEqual(acierto.nuevas, 3, 'las tres vocales de Pinocho aparecen como nuevas');
   assert.match(acierto.animacion, /letra-aparece/, 'las letras nuevas entran con la animación');
+  assert.strictEqual(acierto.colorConsonante, 'rgb(87, 209, 122)', 'las consonantes se ponen verdes');
+  assert.strictEqual(acierto.colorNueva, 'rgb(245, 160, 76)', 'las vocales se quedan en naranja');
   assert.match(acierto.anuncio, /Pinocho/);
   assert.strictEqual(acierto.anuncioVisible, true);
   assert.ok(acierto.anuncioAncho <= 1, 'la respuesta no puede verse como cartel');
