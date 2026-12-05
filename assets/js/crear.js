@@ -15,6 +15,7 @@
     enlace: document.getElementById('enlace'),
     enlaceLectura: document.getElementById('enlace-lectura'),
     enlaceAbrir: document.getElementById('enlace-abrir'),
+    enlaceAbrirLectura: document.getElementById('enlace-abrir-lectura'),
     btnCopiar: document.getElementById('btn-copiar'),
     btnCopiarLectura: document.getElementById('btn-copiar-lectura'),
     copiado: document.getElementById('copiado')
@@ -137,6 +138,7 @@
       el.enlace.value = url;
       el.enlaceLectura.value = urlLectura;
       el.enlaceAbrir.setAttribute('href', url);
+      el.enlaceAbrirLectura.setAttribute('href', urlLectura);
       el.copiado.textContent = '';
       el.copiado.className = 'resultado';
       mostrar(el.resultadoPanel);

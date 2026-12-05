@@ -17,7 +17,6 @@
     resultado: document.getElementById('resultado'),
     respuesta: document.getElementById('respuesta'),
     acciones: document.getElementById('acciones'),
-    avisoLectura: document.getElementById('aviso-lectura'),
     btnRevelar: document.getElementById('btn-revelar'),
     btnCompartir: document.getElementById('btn-compartir')
   };
@@ -246,7 +245,6 @@
         ocultar(el.resultado);
         ocultar(el.respuesta);
         ocultar(el.acciones);
-        mostrar(el.avisoLectura);
       } else {
         el.intento.focus();
       }

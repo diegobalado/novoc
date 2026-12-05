@@ -77,7 +77,8 @@ index.html?c=<código>&modo=lectura
 
 Es un parámetro más, no parte del código: el puzzle es el mismo y el link se
 puede compartir. `crear.html` da los dos links (el de jugar y el de solo
-lectura), cada uno con su botón de copiar.
+lectura), cada uno con su botón de copiar, y el de solo lectura se puede abrir
+directo con el botón "Abrir en modo de solo lectura".
 
 Sirve para pasar la pista sin que se la jueguen: un acertijo en un chat, una
 pista para un grupo, un jueguetón en una presentación.

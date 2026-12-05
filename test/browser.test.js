@@ -369,7 +369,6 @@ test('el modo solo lectura muestra la pista y no deja escribir', OMITIR, async (
       letras: document.getElementById('consonantes').textContent,
       formVisible: visible('form-intento'),
       accionesVisible: visible('acciones'),
-      avisoVisible: visible('aviso-lectura'),
       inputPresente: !!document.getElementById('intento'),
       // Si el input está oculto no se le puede escribir.
       inputEscribible: document.activeElement === document.getElementById('intento')
@@ -380,7 +379,6 @@ test('el modo solo lectura muestra la pista y no deja escribir', OMITIR, async (
   assert.strictEqual(estado.letras, 'pnch', 'en solo lectura se ve la pista');
   assert.strictEqual(estado.formVisible, false, 'no puede haber un formulario para escribir');
   assert.strictEqual(estado.accionesVisible, false, 'no puede haber botones de adivinar');
-  assert.strictEqual(estado.avisoVisible, true, 'hay que avisar que es solo lectura');
   assert.strictEqual(estado.inputEscribible, false, 'el input no puede tener el foco');
 });
 
@@ -398,14 +396,12 @@ test('el modo lectura no rompe el modo juego', OMITIR, async () => {
     return {
       formVisible: visible('form-intento'),
       accionesVisible: visible('acciones'),
-      avisoVisible: visible('aviso-lectura'),
       resultado: document.getElementById('resultado').textContent
     };
   })()`);
 
   assert.strictEqual(estado.formVisible, true, 'sin el modo lectura el formulario tiene que estar');
   assert.strictEqual(estado.accionesVisible, true, 'sin el modo lectura los botones tienen que estar');
-  assert.strictEqual(estado.avisoVisible, false, 'el aviso de solo lectura no tiene que aparecer');
   assert.match(estado.resultado, /Correcto/i, 'el juego tiene que seguir funcionando');
 });
 
@@ -667,7 +663,9 @@ test('crear.html da también el enlace de solo lectura', OMITIR, async () => {
     await new Promise(r => setTimeout(r, 300));
     return {
       enlace: document.getElementById('enlace').value,
-      enlaceLectura: document.getElementById('enlace-lectura').value
+      enlaceLectura: document.getElementById('enlace-lectura').value,
+      enlaceAbrirLectura: document.getElementById('enlace-abrir-lectura').getAttribute('href'),
+      textoAbrirLectura: document.getElementById('enlace-abrir-lectura').textContent
     };
   })()`);
 
@@ -676,6 +674,16 @@ test('crear.html da también el enlace de solo lectura', OMITIR, async () => {
     generado.enlaceLectura,
     generado.enlace + '&modo=lectura',
     'el enlace de solo lectura es el de juego con el modo al lado'
+  );
+  assert.strictEqual(
+    generado.enlaceAbrirLectura,
+    generado.enlaceLectura,
+    'el botón tiene que abrir el enlace de solo lectura'
+  );
+  assert.strictEqual(
+    generado.textoAbrirLectura,
+    'Abrir en modo de solo lectura',
+    'el botón tiene que decir qué abre'
   );
 
   // Y tiene que abrir el puzzle en modo lectura.
